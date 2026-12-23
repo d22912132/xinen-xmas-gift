@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEVIL'S EVE · 昕恩科技 115年度 聖誕交換禮物活動</title>
+  <link rel="stylesheet" href="/public/theme.css" />
+</head>
+<body>
+  <main class="landing-wrap">
+    <div class="landing-eyebrow">DEVIL'S EVE · XMAS SURVIVAL PARTY</div>
+    <h1 class="landing-title">昕恩科技 115年度<br/>聖誕交換禮物活動</h1>
+    <p class="landing-sub">2～40 人・免下載 App・公司 Wi-Fi 即時互動・三段式強迫交換＆宿命反彈</p>
+
+    <div class="landing-cta-stack">
+      <a href="/host" class="btn btn-devil btn-lg btn-block">📺 我是主持人（大螢幕開房）</a>
+      <button type="button" class="btn btn-glass btn-lg btn-block" id="btnToggleJoin">📱 我有房間碼（手機加入）</button>
+
+      <div id="joinExpand" class="code-join-box hidden">
+        <input type="text" id="inputRoomCode" maxlength="4" placeholder="房間碼" autocomplete="off" />
+        <button type="button" class="btn btn-gold" id="btnGoPlay">加入</button>
+      </div>
+    </div>
+
+    <div class="muted small" style="margin-top:34px;max-width:440px;line-height:1.8;">
+      主持人請用筆電接會議室大電視／投影機開房，同仁手機連上公司 Wi-Fi 掃描大螢幕 QR Code 即可加入（主持人本人也可掃碼用自己手機一起玩！）。
+    </div>
+
+    <div style="margin-top:24px;">
+      <a href="/offline" class="muted small" style="text-decoration:underline;">💻 切換至單機離線備援版（免連手機）</a>
+    </div>
+  </main>
+
+  <script>
+    const btnToggle = document.getElementById('btnToggleJoin');
+    const box = document.getElementById('joinExpand');
+    const inp = document.getElementById('inputRoomCode');
+    btnToggle.onclick = () => {
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) inp.focus();
+    };
+    const go = () => {
+      const code = inp.value.trim().toUpperCase();
+      if (code.length < 4) { inp.focus(); return; }
+      window.location.href = '/play/' + encodeURIComponent(code);
+    };
+    document.getElementById('btnGoPlay').onclick = go;
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+  </script>
+</body>
+</html>

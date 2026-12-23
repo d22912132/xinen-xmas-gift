@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧪 一人雙螢幕體驗測試 · 昕恩科技 115年度 聖誕交換禮物活動</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100vh;
+      overflow: hidden;
+      background: #020306;
+      color: #f8f9fc;
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    }
+    .demo-bar {
+      height: 54px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(18, 19, 32, 0.96);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .demo-title {
+      font-weight: 900;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .demo-title span.tag {
+      background: rgba(225, 29, 72, 0.25);
+      color: #fda4af;
+      border: 1px solid rgba(225, 29, 72, 0.5);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+    .demo-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .chk-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: #fcd34d;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.15); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #160f01; border: none; }
+    .split-viewport {
+      display: flex;
+      height: calc(100vh - 54px);
+      width: 100vw;
+    }
+    .tv-pane {
+      flex: 1;
+      height: 100%;
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .tv-pane iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    .phone-pane {
+      width: 416px;
+      flex-shrink: 0;
+      height: 100%;
+      background: radial-gradient(circle at 50% 0%, #1a0b16, #04050a 70%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .phone-bezel {
+      width: 100%;
+      height: 100%;
+      max-height: 820px;
+      border-radius: 34px;
+      border: 5px solid #2a2d42;
+      box-shadow: 0 0 42px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(245, 158, 11, 0.3);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #030407;
+    }
+    .phone-notch {
+      height: 28px;
+      background: #0b0c14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: #fcd34d;
+      font-weight: 800;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .phone-bezel iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="demo-bar">
+    <div class="demo-title">
+      <span class="tag">🧪 一人體驗模式</span>
+      <span>左：會議室大螢幕 ｜ 右：你的測試手機（共 19 人＝14模擬現場＋你＋4外點）</span>
+    </div>
+    <div class="demo-actions">
+      <label class="chk-lbl">
+        <input type="checkbox" id="chkAutoBot" checked />
+        <span>🤖 我作答後，模擬同事自動跟玩</span>
+      </label>
+      <button class="btn" id="btnForceBots">🤖 立刻幫模擬同事完成本輪</button>
+      <button class="btn btn-gold" id="btnResetDemo">🔄 重置 19 人測試局</button>
+      <a href="/host" class="btn">📺 切換正式大螢幕</a>
+    </div>
+  </header>
+
+  <main class="split-viewport">
+    <section class="tv-pane">
+      <iframe id="hostFrame" src="/host"></iframe>
+    </section>
+    <aside class="phone-pane">
+      <div class="phone-bezel">
+        <div class="phone-notch">📱 我的測試手機（已自動加入房間）</div>
+        <iframe id="phoneFrame" src="about:blank"></iframe>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    async function initSoloDemo() {
+      const res = await fetch('/api/host/action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'startSoloDemo' })
+      });
+      const data = await res.json();
+      const code = data.roomCode || '';
+      const phone = document.getElementById('phoneFrame');
+      phone.src = `/play/${encodeURIComponent(code)}?demo=1&name=${encodeURIComponent('我(測試玩家)')}&t=${Date.now()}`;
+    }
+
+    document.getElementById('chkAutoBot').onchange = (e) => {
+      fetch('/api/host/action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'toggleAutoBot', enabled: e.target.checked })
+      });
+    };
+
+    document.getElementById('btnForceBots').onclick = () => {
+      fetch('/api/host/action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'simulateBots', forceAll: true })
+      });
+    };
+
+    document.getElementById('btnResetDemo').onclick = initSoloDemo;
+
+    initSoloDemo();
+  </script>
+</body>
+</html>

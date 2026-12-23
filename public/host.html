@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📺 主持人主控大螢幕 · 昕恩科技 115年度 聖誕交換禮物活動</title>
+  <link rel="stylesheet" href="/public/theme.css" />
+</head>
+<body>
+  <!-- Minimal DEVIL'S EVE Top HUD -->
+  <header class="hud-bar">
+    <div class="hud-pill" id="hudStatusPill">🎄 昕恩科技 115年度 · 載入中...</div>
+    <div class="hud-icons">
+      <button class="icon-circle" id="btnUndo" title="復原上一步" disabled>↩</button>
+      <button class="icon-circle" id="btnSound" title="開關音效">🔊</button>
+      <button class="icon-circle" id="btnFullscreen" title="全螢幕">⛶</button>
+    </div>
+  </header>
+
+  <div id="toastStack" class="toast-stack"></div>
+
+  <!-- Pure Cinematic TV Stage -->
+  <main class="tv-stage" id="tvStage"></main>
+
+  <!-- Floating Collapsible Host Drawer (H Key) -->
+  <div id="hostDrawer" class="host-drawer hidden"></div>
+  <button class="btn btn-glass host-drawer-toggle" id="btnToggleDrawer">🎛️ 主持面板 (H)</button>
+
+  <!-- Dynamic Modal Backdrop -->
+  <div id="hostModal" class="modal-backdrop hidden">
+    <div class="modal-box" id="hostModalBox"></div>
+  </div>
+
+  <script src="/public/qrcode.js"></script>
+  <script src="/public/host.js"></script>
+</body>
+</html>

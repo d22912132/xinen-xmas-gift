@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>昕恩科技 115年度 聖誕交換禮物活動 · DEVIL'S EVE 控場系統</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand">
+        <span class="brand-icon">🎄</span>
+        <div>
+          <h1 class="brand-title">昕恩科技 115年度 聖誕交換禮物活動</h1>
+          <div class="brand-meta" id="headerStats">DEVIL'S EVE · 現場 0 人 · 外點 0 人 · 禮物 0 份</div>
+        </div>
+      </div>
+
+      <nav class="stage-tabs" role="tablist">
+        <button class="tab-btn active" data-stage="setup">① 名單設定</button>
+        <button class="tab-btn" data-stage="quiz">② 🧠 估價快問快答</button>
+        <button class="tab-btn" data-stage="assign">③ 🎰 命運拉霸配號</button>
+        <button class="tab-btn" data-stage="swap">④ 🌪️ 強迫交換＆開箱</button>
+        <button class="tab-btn" data-stage="report">⑤ 🏆 終局戰報總覽</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn btn-ghost" id="btnUndo" disabled title="復原上一步操作">↩ 復原 (<span id="undoCount">0</span>)</button>
+        <button class="btn btn-ghost" id="btnSound" title="切換音效">🔊 音效：開</button>
+        <button class="btn btn-ghost" id="btnFullscreen" title="切換全螢幕">⛶ 全螢幕</button>
+      </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <main class="main-content">
+      <!-- ==================== STAGE 1: SETUP ==================== -->
+      <section id="stage-setup" class="stage-panel active">
+        <div class="setup-toolbar card">
+          <div class="toolbar-left">
+            <h2>⚙️ 昕恩科技 115年度 交換禮物快速設定</h2>
+            <p class="muted">19 份禮物在角落貼好 #01～#19 即可！可先點「載入 19 人測試範例」試玩，或先輸好名單匯出 JSON 帶去會議室電腦一鍵匯入。</p>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-gold" id="btnLoadDemo">✨ 載入 19 人測試範例</button>
+            <button class="btn btn-ghost" id="btnExportConfig">📤 匯出設定檔</button>
+            <label class="btn btn-ghost" style="cursor:pointer;">
+              📥 匯入設定檔
+              <input type="file" id="inputImportConfig" accept=".json" style="display:none;" />
+            </label>
+            <button class="btn btn-outline-danger" id="btnResetBlank">🧹 清空重設</button>
+            <button class="btn btn-devil btn-lg" id="btnStartQuiz">🧠 進入 Act 1 快問快答 →</button>
+          </div>
+        </div>
+
+        <div class="setup-grid">
+          <!-- On-site Players -->
+          <div class="card setup-card">
+            <div class="card-head">
+              <h3>🟢 現場參與同事（含主持人本人）</h3>
+              <span class="badge badge-emerald" id="onsiteCountBadge">0 人</span>
+            </div>
+            <p class="muted small">一行輸入一位同事姓名，活動開始後系統會透過 10 分鐘估價／快問快答幫大家排名並頒發前 3 名「🛡️ 神聖護盾」！</p>
+            <div class="bulk-box">
+              <textarea id="onsiteBulkInput" rows="5" placeholder="一行輸入一位現場同事姓名（含主持人本人）&#10;例如：&#10;王小明&#10;陳小美&#10;林大衛"></textarea>
+              <div class="bulk-actions">
+                <button class="btn btn-primary btn-sm" id="btnApplyBulkOnsite">📥 套用現場名單</button>
+                <button class="btn btn-ghost btn-sm" id="btnAddOnsite">+ 新增一位</button>
+              </div>
+            </div>
+            <div class="list-scroll" id="onsiteList"></div>
+          </div>
+
+          <!-- Off-site Players -->
+          <div class="card setup-card">
+            <div class="card-head">
+              <h3>🛰️ 外點駐點同事（不克到場，共 3～5 人）</h3>
+              <span class="badge badge-gold" id="offsiteCountBadge">0 人</span>
+            </div>
+            <p class="muted small">外點同事從「命運拉霸配號」起全程參與 19 人大風吹！下方可<strong>秘密標記</strong>外點寄來的禮物編號，系統會自動防止把他們自己買的禮物寄回去！</p>
+            <div class="offsite-controls">
+              <label class="toggle-label">
+                <input type="checkbox" id="chkHideOffsiteGift" checked />
+                <span>🙈 隱藏外點禮物編號防暴雷（投影時建議勾選）</span>
+              </label>
+              <button class="btn btn-ghost btn-sm" id="btnAddOffsite">+ 新增外點同事</button>
+            </div>
+            <div class="list-scroll" id="offsiteList"></div>
+          </div>
+        </div>
+
+        <div class="card setup-summary-bar">
+          <div>
+            <strong>🎁 角落實體禮物編號池：</strong>
+            <span id="giftPoolSummary" class="gold-text">尚未建立</span>
+            <span class="muted small">（系統自動依「現場人數＋外點人數」建立 1 對 1 編號，數學保證絕不重複或遺漏！）</span>
+          </div>
+          <div class="small muted">💡 小秘訣：請另一位同事幫忙在角落貼 #01～#19 貼紙，連主持人也能 100% 盲玩！</div>
+        </div>
+      </section>
+
+      <!-- ==================== STAGE 2: QUIZ (ACT 1A) ==================== -->
+      <section id="stage-quiz" class="stage-panel">
+        <div class="card quiz-top-bar">
+          <div class="quiz-controls-left">
+            <h2>🧠 Act 1-A：10 分鐘上班族＆全民估價快問快答</h2>
+            <p class="muted small">每次隨機抽題、答案揭曉前加密遮蔽，連主持人也能同時比手勢 1/2/3/4 公平搶分！前 3 名獲得 <strong>🛡️ 神聖護盾</strong> 與優先挑號權！</p>
+          </div>
+          <div class="quiz-controls-right">
+            <select id="selQuizCount">
+              <option value="6" selected>抽 6 題（約 8 分鐘）</option>
+              <option value="8">抽 8 題（約 10 分鐘）</option>
+              <option value="10">抽 10 題（約 12 分鐘）</option>
+            </select>
+            <select id="selQuizStyle">
+              <option value="office_heavy" selected>主打上班族共鳴＋估價（推薦）</option>
+              <option value="balanced">三類平均綜合隨機</option>
+              <option value="price_heavy">主打全民估價王</option>
+            </select>
+            <button class="btn btn-gold" id="btnStartQuizSession">🎲 開始／重抽題組</button>
+            <button class="btn btn-ghost" id="btnSkipQuiz">⏭️ 略過問答直接隨機排順位</button>
+          </div>
+        </div>
+
+        <div class="quiz-layout">
+          <!-- Main Question Stage -->
+          <div class="card quiz-stage-card" id="quizStageArea">
+            <div class="empty-stage">
+              <div style="font-size:3.5rem;margin-bottom:10px;">🧠💰💼</div>
+              <h3>準備好開戰了嗎？</h3>
+              <p class="muted">點擊上方「🎲 開始／重抽題組」，系統將從 48 題庫中隨機抽選，答案完全保密！</p>
+            </div>
+          </div>
+
+          <!-- Live Leaderboard -->
+          <aside class="card quiz-leaderboard-card">
+            <div class="card-head">
+              <h4>🏆 現場即時積分榜</h4>
+              <span class="badge badge-gold">前 3 名贈 🛡️ 護盾</span>
+            </div>
+            <div class="leaderboard-list" id="quizLeaderboard"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== STAGE 3: ASSIGN (ACT 1B) ==================== -->
+      <section id="stage-assign" class="stage-panel">
+        <div class="card assign-hero">
+          <div>
+            <span class="badge badge-gold">ACT 1-B · 初始禮物編號分配</span>
+            <h2>🎰 命運拉霸配號：決定 19 位同仁的初始編號！</h2>
+            <p class="muted">前 3 名問答優勝者可先點選想鎖定的角落編號（不挑也可一起拉霸），接著按下金色按鈕啟動 <strong>19 格同步惡魔拉霸機</strong>！</p>
+          </div>
+          <div class="assign-hero-actions">
+            <button class="btn btn-gold btn-lg" id="btnRunSlotMachine">🎰 一鍵啟動惡魔拉霸配號！</button>
+            <button class="btn btn-ghost" id="btnResetAssign">🔄 重新隨機配號</button>
+            <button class="btn btn-devil btn-lg" id="btnGoSwapStage" disabled>🌪️ 進入 Act 2：強迫交換戰 →</button>
+          </div>
+        </div>
+
+        <div class="assign-layout">
+          <!-- Players waiting / assigned -->
+          <div class="card">
+            <div class="card-head">
+              <h3>👥 19 位同仁配號面板（點選同事可手動指定編號）</h3>
+              <span class="badge badge-emerald" id="assignProgressBadge">0 / 0 已配號</span>
+            </div>
+            <div class="assign-players-grid" id="assignPlayersGrid"></div>
+          </div>
+
+          <!-- Available numbers #01..#19 -->
+          <div class="card">
+            <div class="card-head">
+              <h3>🎁 角落號碼池（#01 ～ #<span id="assignTotalNum">0</span>）</h3>
+              <span class="muted small" id="assignSelectedHint">點擊右側號碼可手動配給選中同事</span>
+            </div>
+            <div class="number-pool-grid" id="numberPoolGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== STAGE 4: SWAP & UNBOX (ACT 2 + ACT 3) ==================== -->
+      <section id="stage-swap" class="stage-panel">
+        <!-- 5-Round Guided Control Banner -->
+        <div class="card swap-command-bar">
+          <div class="round-tracker" id="roundTracker"></div>
+          <div class="swap-main-actions">
+            <button class="btn btn-devil btn-lg" id="btnOpenWheel">🎰 轉動強制交換輪盤</button>
+            <button class="btn btn-primary btn-lg" id="btnOpenMiniQuiz">⚔️ 生存加賽題（答錯陣營洗牌）</button>
+            <button class="btn btn-gold btn-lg" id="btnToggleUnboxMode">📦 進入全場開箱驗貨模式</button>
+            <button class="btn btn-emerald" id="btnGoReport">🏆 終局戰報 →</button>
+          </div>
+        </div>
+
+        <!-- Offsite Auto Self-Gift Detector Alert -->
+        <div id="offsiteSelfAlert" class="self-alert-banner hidden"></div>
+
+        <!-- Unbox Mode Banner -->
+        <div id="unboxModeBanner" class="unbox-mode-banner hidden">
+          <div>
+            <strong>📦【Act 3 全場開箱驗貨模式已啟動！】</strong>
+            <span>請大家依大螢幕最終編號去角落抱回自己的實體禮物拆開！若拆開發現是「自己買的禮物」，立刻按下卡片上的 <strong>🚨 碰到自己禮物！</strong> 啟動宿命反彈！</span>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="btnExitUnboxMode">返回交換模式</button>
+        </div>
+
+        <div class="swap-layout">
+          <!-- 19-Player Cards Grid -->
+          <div>
+            <div class="board-filter-bar">
+              <div class="board-stats" id="swapBoardStats"></div>
+              <div class="filter-pills">
+                <button class="pill active" data-sfilter="all">全部 19 人</button>
+                <button class="pill" data-sfilter="onsite">🟢 現場同仁</button>
+                <button class="pill" data-sfilter="offsite">🛰️ 外點同仁</button>
+                <button class="pill" data-sfilter="unboxed">🎁 已開箱登錄</button>
+              </div>
+            </div>
+            <div class="swap-cards-grid" id="swapCardsGrid"></div>
+          </div>
+
+          <!-- Right Sidebar: Battle Log -->
+          <aside class="card sidebar-card">
+            <div class="card-head">
+              <h4>📜 即時戰況播報</h4>
+              <span class="muted small" id="reboundStatBadge">宿命反彈 0 次</span>
+            </div>
+            <div class="battle-log" id="battleLogList"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== STAGE 5: FINAL REPORT ==================== -->
+      <section id="stage-report" class="stage-panel">
+        <div class="report-header card">
+          <div>
+            <span class="badge badge-gold">昕恩科技 115年度 聖誕交換禮物活動 · 終局結算</span>
+            <h2>🏆 終局戰報總覽＆外點配送清單</h2>
+            <p class="muted">全體同仁 1 對 1 禮物配對結果已定案！一鍵複製戰報貼到公司群組，或下載 CSV 給福委留存寄送外點。</p>
+          </div>
+          <div class="report-actions">
+            <button class="btn btn-primary" id="btnCopySummary">📋 複製文字戰報（貼群組）</button>
+            <button class="btn btn-gold" id="btnExportCsv">📥 下載 CSV 總表</button>
+          </div>
+        </div>
+
+        <div class="awards-grid" id="awardsGrid"></div>
+
+        <div class="card report-table-card">
+          <div class="card-head">
+            <h3>📋 全員禮物歸屬配對總表</h3>
+            <div class="filter-pills">
+              <button class="pill active" data-rfilter="all">全部同仁</button>
+              <button class="pill" data-rfilter="onsite">🟢 現場領取</button>
+              <button class="pill" data-rfilter="offsite">📦 外點待寄送/轉交</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>同仁姓名</th>
+                  <th>身分／配送</th>
+                  <th>最終禮物編號</th>
+                  <th>禮物內容</th>
+                  <th>問答積分</th>
+                  <th>大風吹次數</th>
+                  <th>宿命反彈</th>
+                </tr>
+              </thead>
+              <tbody id="reportTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- MODAL: FORCED SWAP SPINNING WHEEL -->
+  <div id="modalWheel" class="modal-backdrop hidden">
+    <div class="modal-card modal-xl">
+      <div class="modal-head">
+        <h3>🎰 惡魔強制交換輪盤</h3>
+        <button class="modal-close" data-close="modalWheel">✕</button>
+      </div>
+      <div class="modal-body" id="wheelModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: SURVIVAL MINI-QUIZ (WRONG CAMP SHUFFLE) -->
+  <div id="modalMiniQuiz" class="modal-backdrop hidden">
+    <div class="modal-card modal-xl">
+      <div class="modal-head">
+        <h3>⚔️ 生存加賽題 · 答錯陣營強制大洗牌！</h3>
+        <button class="modal-close" data-close="modalMiniQuiz">✕</button>
+      </div>
+      <div class="modal-body" id="miniQuizBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: SELF-GIFT REBOUND (SECOND SWAP MECHANISM) -->
+  <div id="modalRebound" class="modal-backdrop hidden">
+    <div class="modal-card modal-xl modal-rebound">
+      <div class="modal-head rebound-head">
+        <h3 id="reboundModalTitle">🚨 宿命反彈警報！碰到自己的禮物！</h3>
+        <button class="modal-close" data-close="modalRebound">✕</button>
+      </div>
+      <div class="modal-body" id="reboundModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: UNBOX / REGISTER GIFT -->
+  <div id="modalUnbox" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="unboxModalTitle">🎁 開箱驗貨登錄</h3>
+        <button class="modal-close" data-close="modalUnbox">✕</button>
+      </div>
+      <div class="modal-body" id="unboxModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: HOST MANUAL OVERRIDE -->
+  <div id="modalEditCard" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="editCardTitle">✏️ 主持微調</h3>
+        <button class="modal-close" data-close="modalEditCard">✕</button>
+      </div>
+      <div class="modal-body" id="editCardBody"></div>
+    </div>
+  </div>
+
+  <script src="quiz_bank.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
