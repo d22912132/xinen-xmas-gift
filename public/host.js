@@ -1150,6 +1150,18 @@
     document.getElementById('btnStartAppraiser').onclick = () => hostAct({ action: 'startAppraiser' });
   }
 
+  function appraiserPhotoHtml(it, sizeClass = 'appraiser-photo-tv') {
+    const emoji = esc(it?.emoji || '🎁');
+    const hasImg = Boolean(it && it.img);
+    return `
+      <div class="appraiser-photo-wrap">
+        <div class="appraiser-photo-frame ${sizeClass}${hasImg ? '' : ' is-fallback'}">
+          ${hasImg ? `<img src="${esc(it.img)}" alt="${esc(it.name || '商品照片')}" onerror="this.parentElement.classList.add('is-fallback')" />` : ''}
+          <span class="appraiser-photo-fallback" aria-hidden="${hasImg ? 'true' : 'false'}">${emoji}</span>
+        </div>
+      </div>`;
+  }
+
   // =========================================================================
   // STAGE 6: APPRAISER & OFFICE/XMAS QUIZ (Phase 03)
   // =========================================================================
@@ -1174,7 +1186,7 @@
       bodyHtml = `
         <div class="text-center" style="padding:10px 0 18px;">
           <span class="tag tag-gold" style="font-size:0.95rem;margin-bottom:8px;">💰 黃金估價師 · ${esc(it.cat)}</span>
-          <div style="font-size:3.6rem;line-height:1.1;margin:8px 0;">${esc(it.emoji || '🎁')}</div>
+          ${appraiserPhotoHtml(it, 'appraiser-photo-tv')}
           <h2 style="font-size:clamp(1.8rem,3vw,2.6rem);font-weight:900;margin-bottom:8px;">${esc(it.name)}</h2>
           <p class="muted" style="font-size:1.1rem;">💡 提示：${esc(it.hint)}（最接近官方原價前 3 名得 +200 / +150 / +100，精準命中 +300！）</p>
 

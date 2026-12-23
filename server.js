@@ -746,6 +746,7 @@ function buildClientState(role, playerId) {
           cat: it.cat,
           name: it.name,
           emoji: it.emoji,
+          img: it.img || '',
           hint: it.hint,
           officialPrice: state.appraiser.revealed ? it.price : null,
           note: state.appraiser.revealed ? it.note : ''

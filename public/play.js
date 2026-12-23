@@ -1349,6 +1349,18 @@
       </div>`;
   }
 
+  function appraiserPhotoHtml(it) {
+    const emoji = esc(it?.emoji || '🎁');
+    const hasImg = Boolean(it && it.img);
+    return `
+      <div class="appraiser-photo-wrap">
+        <div class="appraiser-photo-frame appraiser-photo-phone${hasImg ? '' : ' is-fallback'}">
+          ${hasImg ? `<img src="${esc(it.img)}" alt="${esc(it.name || '商品照片')}" onerror="this.parentElement.classList.add('is-fallback')" />` : ''}
+          <span class="appraiser-photo-fallback" aria-hidden="${hasImg ? 'true' : 'false'}">${emoji}</span>
+        </div>
+      </div>`;
+  }
+
   // ---------- Stage 03: Gold Appraiser & Office Quiz ----------
   function renderAppraiser(main, me) {
     const app = state.appraiser || {};
@@ -1369,7 +1381,7 @@
           <div class="card phone-center">
             <img src="/assets/art-appraiser.png" alt="黃金估價師" class="stage-art-badge art-sm" />
             <span class="tag tag-gold">第 ${app.currentIdx + 1} / ${app.total} 題揭曉</span>
-            <div style="font-size:2.4rem;">${esc(it.emoji || '🎁')}</div>
+            ${appraiserPhotoHtml(it)}
             <h3>${esc(it.name)}</h3>
             <div class="gift-ticket ticket-lg">NT$ ${Number(it.officialPrice || 0).toLocaleString()}</div>
             <p class="small">
@@ -1390,7 +1402,7 @@
             ${countdownMarkup()}
             <img src="/assets/art-appraiser.png" alt="黃金估價師" class="stage-art-badge art-sm" />
             <span class="tag tag-holly">✅ 目前已出價（揭曉前可修改）</span>
-            <div style="font-size:2.6rem;">${esc(it.emoji || '💰')}</div>
+            ${appraiserPhotoHtml(it)}
             <h3>${esc(it.name)}</h3>
             <div class="gift-ticket ticket-lg">NT$ ${Number(app.myPriceGuess).toLocaleString()}</div>
             <button type="button" class="btn btn-ghost btn-sm" id="btnEditPrice">✏️ 修改估價金額</button>
@@ -1420,7 +1432,7 @@
               <div class="xs muted" style="margin-top:3px;">最接近官方價格前 3 名拿高分！</div>
             </div>
           </div>
-          <div style="font-size:2.8rem;line-height:1.1;">${esc(it.emoji || '🎁')}</div>
+          ${appraiserPhotoHtml(it)}
           <h3 style="font-size:1.25rem;">${esc(it.name)}</h3>
           <p class="small muted">${esc(it.hint || '')}</p>
           <form id="fPrice" style="width:100%;display:flex;flex-direction:column;gap:10px;">
