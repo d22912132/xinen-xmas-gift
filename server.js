@@ -380,7 +380,7 @@ function createFreshState(roomCode = genRoomCode()) {
       subPhase: 'cards', // 'cards' | 'wheel' | 'settle'
       flips: {}, // { [playerId]: { cardIdx, card, ts } }
       wheelRound: 0,
-      wheelTotalRounds: 2,
+      wheelTotalRounds: 3,
       usedWheelKeys: [],
       wheelState: null, // { phase: 'ready'|'spinning'|'done', sliceIdx, slice, applied, resultText, affected }
       wheelHistory: [],
@@ -897,7 +897,7 @@ function buildClientState(role, playerId) {
     recentFlips,
     wheelSlices: CHAOS_WHEEL_SLICES,
     wheelRound: state.fate.wheelRound || 0,
-    wheelTotalRounds: state.fate.wheelTotalRounds || 2,
+    wheelTotalRounds: state.fate.wheelTotalRounds || 3,
     wheelState: state.fate.wheelState || null,
     wheelHistory: state.fate.wheelHistory || [],
     cursesSettled: Boolean(state.fate.cursesSettled),
@@ -1060,7 +1060,7 @@ function startCursePhase() {
     subPhase: 'cards',
     flips: {},
     wheelRound: 0,
-    wheelTotalRounds: 2,
+    wheelTotalRounds: 3,
     usedWheelKeys: [],
     wheelState: null,
     wheelHistory: [],
@@ -1376,7 +1376,7 @@ function startFatePhase() {
     subPhase: 'cards',
     flips: {},
     wheelRound: 0,
-    wheelTotalRounds: 2,
+    wheelTotalRounds: 3,
     usedWheelKeys: [],
     wheelState: null,
     wheelHistory: [],
@@ -2460,9 +2460,20 @@ function handleHostAction(body) {
       if (!state.fate.wheelState) {
         state.fate.wheelState = { phase: 'ready', sliceIdx: -1, slice: null, applied: false, resultText: '', affected: [] };
       }
-      addLog('🎡 進入《積分逆轉命運轉盤》（共 2 局，最後翻盤機會）！', 'swap');
+      const totW = state.fate.wheelTotalRounds || 3;
+      addLog(`🎡 進入《積分逆轉命運轉盤》（共 ${totW} 局，最後翻盤機會）！`, 'swap');
       broadcast({ type: 'fate_subphase', subPhase: 'wheel' });
       return { ok: true };
+    }
+    case 'addExtraFateWheel': {
+      const curTot = state.fate.wheelTotalRounds || 3;
+      if (curTot < CHAOS_WHEEL_SLICES.length) {
+        pushHistory();
+        state.fate.wheelTotalRounds = curTot + 1;
+        addLog(`➕ 主持人加碼！《積分逆轉命運轉盤》延長至共 ${state.fate.wheelTotalRounds} 局！`, 'swap');
+        broadcast();
+      }
+      return { ok: true, wheelTotalRounds: state.fate.wheelTotalRounds };
     }
     case 'spinFateWheel': {
       state.fate.subPhase = 'wheel';

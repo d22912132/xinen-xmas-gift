@@ -1692,7 +1692,7 @@
             ${hasBots() ? `<button class="btn btn-ghost" id="btnSimFate">🤖 模擬全員翻牌</button>` : `<span></span>`}
             <div class="stage-actions-right">
               ${allDoneCueHtml(allDone, '✅ 全員完成！可啟動轉盤')}
-              <button class="btn btn-primary btn-lg ${allDone ? 'is-all-done' : ''}" id="btnToWheel" data-live-primary="1">🎡 進入積分逆轉轉盤（2 局大洗牌）→</button>
+              <button class="btn btn-primary btn-lg ${allDone ? 'is-all-done' : ''}" id="btnToWheel" data-live-primary="1">🎡 進入積分逆轉轉盤（${f.wheelTotalRounds || 3} 局大洗牌）→</button>
             </div>
           </div>
         </div>`;
@@ -1706,7 +1706,7 @@
     // --- 5B: Point-Chaos Roulette Wheel ---
     if (f.subPhase === 'wheel') {
       const doneRounds = f.wheelRound || 0;
-      const totalRounds = f.wheelTotalRounds || 2;
+      const totalRounds = f.wheelTotalRounds || 3;
       const allDone = doneRounds >= totalRounds;
       const sorted = [...onsite].sort((a, b) => a.rank - b.rank).slice(0, 8);
       const topK = Math.min(state.topPickCount || 5, onsite.length);
@@ -1872,8 +1872,9 @@
     const f = state.fate || {};
     const ws = f.wheelState;
     const doneRounds = f.wheelRound || 0;
-    const totalRounds = f.wheelTotalRounds || 2;
+    const totalRounds = f.wheelTotalRounds || 3;
     const slices = f.wheelSlices || [];
+    const maxRounds = Math.max(totalRounds, slices.length || 6);
 
     const legendEl = document.getElementById('wheelLegend');
     if (legendEl) {
@@ -1901,24 +1902,36 @@
           <div class="small crimson" style="font-weight:900;">🎉 轉盤結果（第 ${doneRounds} / ${totalRounds} 局）</div>
           <div style="font-size:1.1rem;font-weight:900;margin-top:4px;">${esc(ws.resultText)}</div>
         </div>
-        <div class="flex gap-sm">
+        <div class="flex flex-wrap gap-sm">
           ${doneRounds < totalRounds
             ? `<button class="btn btn-gold btn-lg" style="flex:1;" id="btnSpinFateAgain">🎡 啟動第 ${doneRounds + 1} / ${totalRounds} 局轉盤！</button>`
-            : `<button class="btn btn-primary btn-lg" style="flex:1;" id="btnWheelDoneClose">✅ 2 局完成！返回清算秘密詛咒</button>`}
+            : `<button class="btn btn-primary btn-lg" style="flex:1;" id="btnWheelDoneClose">✅ ${totalRounds} 局完成！返回清算秘密詛咒</button>
+               ${totalRounds < maxRounds ? `<button class="btn btn-gold btn-lg" id="btnAddFateWheel">➕ 加轉 1 局！</button>` : ''}`}
         </div>`;
       const spA = document.getElementById('btnSpinFateAgain');
       if (spA) spA.onclick = () => triggerFateWheelSpin();
       const cl = document.getElementById('btnWheelDoneClose');
       if (cl) cl.onclick = () => closeWheelOverlay();
+      const addW = document.getElementById('btnAddFateWheel');
+      if (addW) addW.onclick = () => hostAct({ action: 'addExtraFateWheel' });
       return;
     }
 
     footerEl.innerHTML = `
-      <button class="btn btn-primary btn-xl btn-block" id="btnSpinFateNow" ${doneRounds >= totalRounds ? 'disabled' : ''}>
-        🎡 啟動積分逆轉轉盤（第 ${Math.min(doneRounds + 1, totalRounds)} / ${totalRounds} 局）
-      </button>`;
+      <div class="flex flex-wrap gap-sm">
+        ${doneRounds < totalRounds
+          ? `<button class="btn btn-primary btn-xl" style="flex:1;" id="btnSpinFateNow">
+               🎡 啟動積分逆轉轉盤（第 ${doneRounds + 1} / ${totalRounds} 局）
+             </button>`
+          : `<button class="btn btn-primary btn-lg" style="flex:1;" id="btnWheelDoneClose2">✅ ${totalRounds} 局完成！返回清算秘密詛咒</button>
+             ${totalRounds < maxRounds ? `<button class="btn btn-gold btn-lg" id="btnAddFateWheel2">➕ 加轉 1 局！</button>` : ''}`}
+      </div>`;
     const sp = document.getElementById('btnSpinFateNow');
     if (sp) sp.onclick = () => triggerFateWheelSpin();
+    const cl2 = document.getElementById('btnWheelDoneClose2');
+    if (cl2) cl2.onclick = () => closeWheelOverlay();
+    const addW2 = document.getElementById('btnAddFateWheel2');
+    if (addW2) addW2.onclick = () => hostAct({ action: 'addExtraFateWheel' });
   }
 
   async function triggerFateWheelSpin() {

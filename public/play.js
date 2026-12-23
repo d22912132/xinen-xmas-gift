@@ -1986,7 +1986,7 @@
       main.innerHTML = `
         <div class="card phone-center">
           <div class="phase-eyebrow">PHASE 05 · ZERO-DAY TWIST · 積分逆轉轉盤</div>
-          <span class="tag tag-gold">🎡 積分逆轉轉盤 · 第 ${Math.min(f.wheelTotalRounds || 2, (f.wheelRound || 0) + (ws?.applied ? 0 : 1))} / ${f.wheelTotalRounds || 2} 輪</span>
+          <span class="tag tag-gold">🎡 積分逆轉轉盤 · 第 ${Math.min(f.wheelTotalRounds || 3, (f.wheelRound || 0) + (ws?.applied ? 0 : 1))} / ${f.wheelTotalRounds || 3} 輪</span>
           <h2 style="font-size:1.4rem;">盯緊大螢幕轉盤！</h2>
           ${ws && ws.phase === 'spinning' ? `
             <div class="phone-gift-hero" style="padding:18px;">
