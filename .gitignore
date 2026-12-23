@@ -1,4 +1,5 @@
 .room_state.json
+.offsite_roster.json
 node_modules/
 .DS_Store
 Thumbs.db

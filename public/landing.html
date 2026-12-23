@@ -3,49 +3,131 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DEVIL'S EVE · 昕恩科技 115年度 聖誕交換禮物活動</title>
-  <link rel="stylesheet" href="/public/theme.css" />
+  <title>🎄 昕恩科技 115年度 · 聖誕交換禮物派對</title>
+  <link rel="stylesheet" href="/theme.css" />
 </head>
 <body>
+  <div class="fairy-lights" aria-hidden="true"></div>
+  <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
   <main class="landing-wrap">
-    <div class="landing-eyebrow">DEVIL'S EVE · XMAS SURVIVAL PARTY</div>
-    <h1 class="landing-title">昕恩科技 115年度<br/>聖誕交換禮物活動</h1>
-    <p class="landing-sub">2～40 人・免下載 App・公司 Wi-Fi 即時互動・三段式強迫交換＆宿命反彈</p>
-
-    <div class="landing-cta-stack">
-      <a href="/host" class="btn btn-devil btn-lg btn-block">📺 我是主持人（大螢幕開房）</a>
-      <button type="button" class="btn btn-glass btn-lg btn-block" id="btnToggleJoin">📱 我有房間碼（手機加入）</button>
-
-      <div id="joinExpand" class="code-join-box hidden">
-        <input type="text" id="inputRoomCode" maxlength="4" placeholder="房間碼" autocomplete="off" />
-        <button type="button" class="btn btn-gold" id="btnGoPlay">加入</button>
-      </div>
+    <div class="landing-hero-box">
+      <img
+        src="/assets/hero-party-stage.png"
+        alt="冬夜暖爐聖誕派對主視覺"
+        onerror="this.style.display='none'"
+      />
     </div>
 
-    <div class="muted small" style="margin-top:34px;max-width:440px;line-height:1.8;">
-      主持人請用筆電接會議室大電視／投影機開房，同仁手機連上公司 Wi-Fi 掃描大螢幕 QR Code 即可加入（主持人本人也可掃碼用自己手機一起玩！）。
+    <div>
+      <div class="landing-eyebrow">🛡️ ZERO-TRUST GIFT EXCHANGE PROTOCOL · XINEN 115</div>
+      <h1 class="landing-title">
+        昕恩科技 115年度<br />
+        <span class="accent">冬夜暖爐聖誕交換禮物派對</span>
+      </h1>
+      <p class="landing-sub mt-sm" style="font-weight:800;color:#FCE2A6;">
+        🛡️ 零信任交換禮物協議 · 昕恩資安 115 年度聖誕暖爐派對
+      </p>
+      <p class="landing-sub" style="font-size:0.95rem;margin-top:4px;">
+        免下載 App・公司 Wi-Fi 即時互動・4 回合靈魂畫師匿名畫廊投票 × 積分大逆轉 × 前五名階梯盲盒（數學保證 0 自抽）
+      </p>
     </div>
 
-    <div style="margin-top:24px;">
-      <a href="/offline" class="muted small" style="text-decoration:underline;">💻 切換至單機離線備援版（免連手機）</a>
-    </div>
+    <section class="landing-cards" aria-label="進入模式選擇">
+      <!-- Card 1: Host TV -->
+      <article class="card landing-card">
+        <div>
+          <div class="flex-between mb-sm">
+            <span class="landing-card-icon">📺</span>
+            <span class="tag tag-crimson">會議室投影／大電視</span>
+          </div>
+          <h2 style="font-size:1.35rem;margin-bottom:6px;">主持人開啟大螢幕</h2>
+          <p class="muted small">
+            建立派對房間並顯示 QR Code，控場 45 分鐘派對節奏、即時倒數、積分轉盤與 19 人禮物大揭曉。
+          </p>
+        </div>
+        <a href="/host" class="btn btn-primary btn-lg btn-block" data-sfx="click">
+          📺 開啟主持大螢幕 →
+        </a>
+      </article>
+
+      <!-- Card 2: Player Join -->
+      <article class="card landing-card">
+        <div>
+          <div class="flex-between mb-sm">
+            <span class="landing-card-icon">📱</span>
+            <span class="tag tag-holly">同仁手機掃碼加入</span>
+          </div>
+          <h2 style="font-size:1.35rem;margin-bottom:6px;">玩家輸入房號加入</h2>
+          <p class="muted small">
+            輸入大螢幕上的 4 碼房間碼即可入場，領取秘密禮物代號，一起挑戰小遊戲搶前五名挑禮權！
+          </p>
+        </div>
+        <form id="joinForm" class="code-join-box" autocomplete="off">
+          <input
+            type="text"
+            id="inputRoomCode"
+            maxlength="4"
+            placeholder="4 碼房號"
+            aria-label="輸入 4 碼房間碼"
+          />
+          <button type="submit" class="btn btn-gold" data-sfx="click">加入</button>
+        </form>
+      </article>
+
+      <!-- Card 3: Solo Dual-Screen Demo -->
+      <article class="card landing-card">
+        <div>
+          <div class="flex-between mb-sm">
+            <span class="landing-card-icon">🧪</span>
+            <span class="tag tag-ice">彩排／單人體驗</span>
+          </div>
+          <h2 style="font-size:1.35rem;margin-bottom:6px;">單人雙螢幕測試模式</h2>
+          <p class="muted small">
+            一人模擬完整 19 人派對（含 4 位駐點／外點同仁），支援全螢幕切換、視角切換與快轉跳關彩排。
+          </p>
+        </div>
+        <a href="/demo" class="btn btn-holly btn-lg btn-block" data-sfx="click">
+          🧪 啟動雙螢幕彩排 →
+        </a>
+      </article>
+    </section>
+
+    <footer style="margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+      <p class="muted small" style="max-width:560px;">
+        提示：主持人用筆電接會議室大電視開啟 <strong>/host</strong>，現場同仁連公司 Wi-Fi 掃描 QR Code 加入（主持人本人也可掃碼同樂！）。
+      </p>
+      <a href="/offline" class="muted xs" style="text-decoration:underline;opacity:0.8;">
+        💻 切換至單機離線備援版（無 Wi-Fi 環境備用）
+      </a>
+    </footer>
   </main>
 
+  <script src="/sfx.js"></script>
+  <script src="/fx.js"></script>
   <script>
-    const btnToggle = document.getElementById('btnToggleJoin');
-    const box = document.getElementById('joinExpand');
-    const inp = document.getElementById('inputRoomCode');
-    btnToggle.onclick = () => {
-      box.classList.toggle('hidden');
-      if (!box.classList.contains('hidden')) inp.focus();
-    };
-    const go = () => {
-      const code = inp.value.trim().toUpperCase();
-      if (code.length < 4) { inp.focus(); return; }
-      window.location.href = '/play/' + encodeURIComponent(code);
-    };
-    document.getElementById('btnGoPlay').onclick = go;
-    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+    (() => {
+      if (window.FX) window.FX.initSnow('fxCanvas');
+
+      document.querySelectorAll('[data-sfx]').forEach((el) => {
+        el.addEventListener('click', () => {
+          if (window.SFX) window.SFX.play(el.dataset.sfx || 'click');
+        });
+      });
+
+      const form = document.getElementById('joinForm');
+      const inp = document.getElementById('inputRoomCode');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = inp.value.trim().toUpperCase();
+        if (window.SFX) window.SFX.play('click');
+        if (!code) {
+          window.location.href = '/play';
+          return;
+        }
+        window.location.href = '/play/' + encodeURIComponent(code);
+      });
+    })();
   </script>
 </body>
 </html>

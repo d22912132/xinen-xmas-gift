@@ -3,187 +3,797 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🧪 一人雙螢幕體驗測試 · 昕恩科技 115年度 聖誕交換禮物活動</title>
+  <title>🧪 單人雙螢幕實測座艙 · 昕恩科技 115年度 聖誕交換禮物</title>
   <style>
+    :root {
+      --pine-deep: #081813;
+      --pine: #0F2922;
+      --pine-card: #15362D;
+      --cream: #FFF8EC;
+      --gold: #E5A93B;
+      --gold-dim: rgba(229, 169, 59, 0.35);
+      --crimson: #C82333;
+      --holly: #1F6F54;
+      --ice: #2B7A9B;
+      --ink-light: #F7EFE1;
+      --muted: #A9BEB4;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     html, body {
       height: 100vh;
+      width: 100vw;
       overflow: hidden;
-      background: #020306;
-      color: #f8f9fc;
-      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: var(--pine-deep);
+      color: var(--ink-light);
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
     }
-    .demo-bar {
-      height: 54px;
-      padding: 0 18px;
+
+    /* Top Warm-Pine QA Control Bar */
+    .demo-header {
+      background: linear-gradient(180deg, #133128 0%, #0C221C 100%);
+      border-bottom: 2px solid var(--gold-dim);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+      position: relative;
+      z-index: 20;
+    }
+
+    .demo-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      background: rgba(18, 19, 32, 0.96);
-      border-bottom: 1px solid rgba(245, 158, 11, 0.35);
-    }
-    .demo-title {
-      font-weight: 900;
-      font-size: 0.95rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .demo-title span.tag {
-      background: rgba(225, 29, 72, 0.25);
-      color: #fda4af;
-      border: 1px solid rgba(225, 29, 72, 0.5);
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-    }
-    .demo-actions {
-      display: flex;
-      align-items: center;
       gap: 10px;
+      padding: 6px 14px;
       flex-wrap: wrap;
     }
-    .chk-lbl {
+
+    .demo-row-sub {
+      border-top: 1px solid rgba(255, 248, 236, 0.08);
+      background: rgba(8, 24, 19, 0.55);
+      padding: 5px 14px;
+    }
+
+    .brand-cluster, .control-cluster, .view-switcher {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.85rem;
-      color: #fcd34d;
-      font-weight: 700;
-      cursor: pointer;
+      background: rgba(200, 35, 51, 0.25);
+      border: 1px solid rgba(200, 35, 51, 0.65);
+      color: #FFD6DA;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
     }
-    .btn {
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.07);
-      color: #fff;
-      padding: 6px 12px;
-      border-radius: 9px;
-      font-size: 0.84rem;
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 248, 236, 0.08);
+      border: 1px solid rgba(229, 169, 59, 0.35);
+      color: var(--cream);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
       font-weight: 700;
+    }
+
+    .status-pill strong {
+      color: var(--gold);
+      font-family: Georgia, serif;
+      letter-spacing: 0.08em;
+    }
+
+    /* Segmented 3-Mode View Switcher */
+    .view-switcher {
+      background: rgba(8, 24, 19, 0.75);
+      padding: 3px;
+      border-radius: 11px;
+      border: 1px solid rgba(229, 169, 59, 0.3);
+      gap: 3px;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.16s ease;
+    }
+
+    .view-btn:hover { color: var(--cream); background: rgba(255, 248, 236, 0.07); }
+
+    .view-btn.active {
+      background: linear-gradient(180deg, #E5A93B, #C88B22);
+      color: #241712;
+      box-shadow: 0 2px 8px rgba(229, 169, 59, 0.35);
+    }
+
+    .kbd-hint {
+      font-size: 0.68rem;
+      opacity: 0.75;
+      padding: 0 4px;
+      border-radius: 4px;
+      border: 1px solid currentColor;
+      font-family: monospace;
+    }
+
+    /* Tactile QA Buttons & Selects */
+    .qa-btn {
+      border: 1px solid rgba(255, 248, 236, 0.18);
+      border-bottom: 3px solid rgba(0, 0, 0, 0.45);
+      background: rgba(255, 248, 236, 0.09);
+      color: var(--cream);
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-size: 0.79rem;
+      font-weight: 800;
       cursor: pointer;
       font-family: inherit;
       text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.1s ease, background 0.15s ease;
+      white-space: nowrap;
     }
-    .btn:hover { background: rgba(255, 255, 255, 0.15); }
-    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #160f01; border: none; }
-    .split-viewport {
+
+    .qa-btn:hover { background: rgba(255, 248, 236, 0.16); }
+    .qa-btn:active { transform: translateY(1px); }
+
+    .qa-btn.active-on {
+      background: rgba(31, 111, 84, 0.55);
+      border-color: #4CC399;
+      color: #DDFBF0;
+    }
+
+    .qa-btn.active-fast {
+      background: rgba(200, 35, 51, 0.45);
+      border-color: #F87171;
+      color: #FFE4E6;
+    }
+
+    .qa-btn-gold {
+      background: linear-gradient(180deg, #EAB44A, #C98A22);
+      border-color: #F4CE7A;
+      border-bottom-color: #8A5B0E;
+      color: #241712;
+    }
+    .qa-btn-gold:hover { filter: brightness(1.06); background: linear-gradient(180deg, #EAB44A, #C98A22); }
+
+    .qa-btn-crimson {
+      background: linear-gradient(180deg, #D93040, #A81C2A);
+      border-color: #F26B78;
+      border-bottom-color: #6B0E17;
+      color: #FFF8EC;
+    }
+    .qa-btn-crimson:hover { filter: brightness(1.08); background: linear-gradient(180deg, #D93040, #A81C2A); }
+
+    .qa-btn-picker {
+      background: linear-gradient(180deg, #E5A93B, #C7891F);
+      color: #241712;
+      border-color: #FCE2A6;
+      animation: pulsePicker 1.4s ease-in-out infinite;
+    }
+    @keyframes pulsePicker {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(229, 169, 59, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(229, 169, 59, 0); }
+    }
+
+    .qa-select {
+      background: #102B23;
+      color: var(--cream);
+      border: 1px solid rgba(229, 169, 59, 0.45);
+      border-radius: 9px;
+      padding: 5px 9px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+      max-width: 240px;
+    }
+    .qa-select:focus { border-color: var(--gold); }
+    .qa-select optgroup { background: #0C221C; color: var(--gold); font-weight: 800; }
+    .qa-select option { background: #102B23; color: var(--cream); }
+
+    .role-pills {
       display: flex;
-      height: calc(100vh - 54px);
-      width: 100vw;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
     }
+
+    .role-pill {
+      border: 1px solid rgba(255, 248, 236, 0.16);
+      background: rgba(255, 248, 236, 0.06);
+      color: #DFD5C5;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .role-pill:hover { background: rgba(255, 248, 236, 0.16); color: #FFF8EC; }
+    .role-pill.current {
+      background: var(--gold);
+      color: #241712;
+      border-color: #FCE2A6;
+    }
+    .role-pill.offsite {
+      border-color: rgba(43, 122, 155, 0.65);
+      background: rgba(43, 122, 155, 0.22);
+      color: #BEE8FA;
+    }
+    .role-pill.offsite.current {
+      background: #3595BD;
+      color: #fff;
+      border-color: #93DCFA;
+    }
+
+    /* Main Multi-Mode Viewport — NEVER unmounts iframes on switch! */
+    .demo-viewport {
+      display: flex;
+      width: 100vw;
+      height: calc(100vh - 86px);
+      background: radial-gradient(circle at 50% 0%, #163A30 0%, #081813 75%);
+      overflow: hidden;
+      position: relative;
+    }
+
     .tv-pane {
       flex: 1;
+      min-width: 0;
       height: 100%;
-      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      border-right: 2px solid var(--gold-dim);
+      position: relative;
+      transition: flex 0.2s ease, opacity 0.2s ease;
     }
+
     .tv-pane iframe {
       width: 100%;
       height: 100%;
       border: none;
+      display: block;
+      background: #0F2922;
     }
+
     .phone-pane {
-      width: 416px;
+      width: 418px;
       flex-shrink: 0;
       height: 100%;
-      background: radial-gradient(circle at 50% 0%, #1a0b16, #04050a 70%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 12px 14px;
+      background: radial-gradient(circle at 50% 10%, rgba(229, 169, 59, 0.12), rgba(8, 24, 19, 0.96) 72%);
+      transition: width 0.2s ease, opacity 0.2s ease;
     }
+
     .phone-bezel {
-      width: 100%;
+      width: 390px;
+      max-width: 100%;
       height: 100%;
-      max-height: 820px;
+      max-height: 844px;
       border-radius: 34px;
-      border: 5px solid #2a2d42;
-      box-shadow: 0 0 42px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(245, 158, 11, 0.3);
+      border: 6px solid #264A3E;
+      box-shadow:
+        0 18px 50px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(229, 169, 59, 0.45),
+        inset 0 0 0 1px rgba(255, 248, 236, 0.08);
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      background: #030407;
+      background: #0F2922;
     }
+
     .phone-notch {
-      height: 28px;
-      background: #0b0c14;
+      min-height: 30px;
+      padding: 4px 12px;
+      background: linear-gradient(90deg, #0A1D17, #14362C, #0A1D17);
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 0.75rem;
-      color: #fcd34d;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--gold);
       font-weight: 800;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(229, 169, 59, 0.25);
+      flex-shrink: 0;
     }
+
+    .phone-notch .notch-tag {
+      color: var(--cream);
+      opacity: 0.9;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .phone-bezel iframe {
       flex: 1;
       width: 100%;
+      height: 100%;
       border: none;
+      display: block;
+      background: #0F2922;
+    }
+
+    /* Mode 1: Host TV 100% (phone stays mounted off-flow, never reloads) */
+    .demo-viewport.mode-tv .tv-pane {
+      flex: 1;
+      border-right: none;
+    }
+    .demo-viewport.mode-tv .phone-pane {
+      width: 0;
+      min-width: 0;
+      padding: 0;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* Mode 3: Centered Phone 390x844 (host TV stays mounted off-flow, never reloads) */
+    .demo-viewport.mode-phone .tv-pane {
+      flex: 0 0 0;
+      width: 0;
+      min-width: 0;
+      border: none;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .demo-viewport.mode-phone .phone-pane {
+      flex: 1;
+      width: 100%;
+      padding: 16px;
+    }
+    .demo-viewport.mode-phone .phone-bezel {
+      width: 390px;
+      height: min(844px, calc(100vh - 118px));
+    }
+
+    /* Mini Toast */
+    .demo-toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: #FFF8EC;
+      color: #241712;
+      border: 2px solid var(--gold);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      animation: fadeToast 0.2s ease;
+    }
+    @keyframes fadeToast {
+      from { opacity: 0; transform: translate(-50%, 8px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
     }
   </style>
 </head>
 <body>
-  <header class="demo-bar">
-    <div class="demo-title">
-      <span class="tag">🧪 一人體驗模式</span>
-      <span>左：會議室大螢幕 ｜ 右：你的測試手機（共 19 人＝14模擬現場＋你＋4外點）</span>
+  <header class="demo-header" id="demoHeader">
+    <!-- Row 1: Mode Switcher + QA Power Actions -->
+    <div class="demo-row">
+      <div class="brand-cluster">
+        <span class="brand-badge">🧪 19人單人實測座艙</span>
+        <span class="status-pill">房號 <strong id="lblRoomCode">----</strong></span>
+        <span class="status-pill" id="lblStage">大廳</span>
+        <div class="view-switcher" role="group" aria-label="畫面切換">
+          <button class="view-btn" data-mode="tv" title="快捷鍵 1">📺 大螢幕全覽 <span class="kbd-hint">1</span></button>
+          <button class="view-btn active" data-mode="split" title="快捷鍵 2">📺+📱 雙螢幕並排 <span class="kbd-hint">2</span></button>
+          <button class="view-btn" data-mode="phone" title="快捷鍵 3">📱 手機全覽 <span class="kbd-hint">3</span></button>
+        </div>
+      </div>
+
+      <div class="control-cluster">
+        <button class="qa-btn active-on" id="btnAutoBot" title="開關模擬同事自動作答">🤖 Bot 自動玩：開</button>
+        <button class="qa-btn qa-btn-gold" id="btnCompleteRound" title="讓所有模擬同事立即完成本輪">⚡ 本輪全體完成</button>
+        <button class="qa-btn" id="btnFastTimer" title="把每輪倒數壓縮成 5-6 秒方便快測">⏩ 5秒快轉倒數：關</button>
+        <button class="qa-btn" id="btnMakeRank1" title="直接把測試玩家設為第 1 名方便測試挑禮">👑 設我第1名</button>
+        <select class="qa-select" id="selJumpStage" title="直接跳關測試">
+          <option value="">🚀 跳關測試…</option>
+          <option value="lobby">00 🎄 派對大廳 (lobby)</option>
+          <option value="curse">01 🕯️ 秘密詛咒 (curse)</option>
+          <option value="trial_minority">02 ⚖️ 默契多數決 (trial_minority)</option>
+          <option value="intermission">中場 🏆 積分榜 (intermission)</option>
+          <option value="appraiser">03 💰 估價×快問 (appraiser)</option>
+          <option value="drawing">04 🎨 靈魂畫師 (drawing)</option>
+          <option value="fate">05 🃏 命運轉盤 (fate)</option>
+          <option value="top5_pick">06 🎁 前5名挑禮 (top5_pick)</option>
+          <option value="unbox">07 ✨ 揭曉開箱 (unbox)</option>
+          <option value="report">08 🏅 終局戰報 (report)</option>
+        </select>
+        <button class="qa-btn qa-btn-crimson" id="btnResetDemo">🔄 重開 19 人測試局</button>
+        <a href="/host" class="qa-btn" target="_blank" rel="noopener">↗ 正式大螢幕</a>
+      </div>
     </div>
-    <div class="demo-actions">
-      <label class="chk-lbl">
-        <input type="checkbox" id="chkAutoBot" checked />
-        <span>🤖 我作答後，模擬同事自動跟玩</span>
-      </label>
-      <button class="btn" id="btnForceBots">🤖 立刻幫模擬同事完成本輪</button>
-      <button class="btn btn-gold" id="btnResetDemo">🔄 重置 19 人測試局</button>
-      <a href="/host" class="btn">📺 切換正式大螢幕</a>
+
+    <!-- Row 2: Live Perspective / Impersonation Switcher -->
+    <div class="demo-row demo-row-sub">
+      <div class="control-cluster" style="width:100%;justify-content:space-between;">
+        <div class="control-cluster">
+          <span style="font-size:0.78rem;font-weight:800;color:var(--gold);">🎭 切換手機視角：</span>
+          <select class="qa-select" id="selPerspective" style="min-width:190px;">
+            <option value="__me__">🙋 我（測試玩家）</option>
+          </select>
+          <div class="role-pills" id="quickRolePills"></div>
+        </div>
+        <div class="control-cluster" id="activePickerBar"></div>
+      </div>
     </div>
   </header>
 
-  <main class="split-viewport">
-    <section class="tv-pane">
+  <main class="demo-viewport mode-split" id="demoViewport">
+    <section class="tv-pane" aria-label="主持人會議室大螢幕">
       <iframe id="hostFrame" src="/host"></iframe>
     </section>
-    <aside class="phone-pane">
+    <aside class="phone-pane" aria-label="模擬玩家手機畫面">
       <div class="phone-bezel">
-        <div class="phone-notch">📱 我的測試手機（已自動加入房間）</div>
+        <div class="phone-notch">
+          <span id="notchTitle">📱 手機視角：🙋 我（測試玩家）</span>
+          <span class="notch-tag" id="notchMeta">390×844</span>
+        </div>
         <iframe id="phoneFrame" src="about:blank"></iframe>
       </div>
     </aside>
   </main>
 
   <script>
-    async function initSoloDemo() {
-      const res = await fetch('/api/host/action', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'startSoloDemo' })
+    (() => {
+      'use strict';
+
+      const STAGE_LABELS = {
+        lobby: '00 派對大廳',
+        curse: '01 秘密詛咒',
+        trial_minority: '02 默契多數決',
+        intermission: '中場積分榜',
+        appraiser: '03 估價×快問',
+        drawing: '04 靈魂畫師',
+        fate: '05 命運轉盤',
+        top5_pick: '06 前5名挑禮',
+        unbox: '07 揭曉開箱',
+        report: '08 終局戰報'
+      };
+
+      let roomCode = '';
+      let latestState = null;
+      let humanPlayerId = '';
+      let currentPerspectiveId = '__me__';
+      let lastRosterSig = '';
+      let es = null;
+
+      const viewport = document.getElementById('demoViewport');
+      const header = document.getElementById('demoHeader');
+      const phoneFrame = document.getElementById('phoneFrame');
+      const selPerspective = document.getElementById('selPerspective');
+      const quickRolePills = document.getElementById('quickRolePills');
+      const activePickerBar = document.getElementById('activePickerBar');
+
+      function syncViewportHeight() {
+        const h = header.getBoundingClientRect().height;
+        viewport.style.height = `calc(100vh - ${Math.ceil(h)}px)`;
+      }
+      window.addEventListener('resize', syncViewportHeight);
+
+      function showToast(text) {
+        const el = document.createElement('div');
+        el.className = 'demo-toast';
+        el.textContent = text;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2200);
+      }
+
+      async function hostAction(payload) {
+        const res = await fetch('/api/host/action', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        return res.json();
+      }
+
+      // ---- 3-Mode Instant View Switcher (No iframe reload!) ----
+      function setViewMode(mode) {
+        viewport.classList.remove('mode-tv', 'mode-split', 'mode-phone');
+        viewport.classList.add(`mode-${mode}`);
+        document.querySelectorAll('.view-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.mode === mode);
+        });
+        syncViewportHeight();
+      }
+
+      document.querySelectorAll('.view-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setViewMode(btn.dataset.mode));
       });
-      const data = await res.json();
-      const code = data.roomCode || '';
-      const phone = document.getElementById('phoneFrame');
-      phone.src = `/play/${encodeURIComponent(code)}?demo=1&name=${encodeURIComponent('我(測試玩家)')}&t=${Date.now()}`;
-    }
 
-    document.getElementById('chkAutoBot').onchange = (e) => {
-      fetch('/api/host/action', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'toggleAutoBot', enabled: e.target.checked })
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === '1') setViewMode('tv');
+        else if (e.key === '2') setViewMode('split');
+        else if (e.key === '3') setViewMode('phone');
       });
-    };
 
-    document.getElementById('btnForceBots').onclick = () => {
-      fetch('/api/host/action', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'simulateBots', forceAll: true })
+      // ---- Phone Perspective Switcher ----
+      function switchPhonePerspective(targetId, labelText) {
+        if (!roomCode) return;
+        currentPerspectiveId = targetId || '__me__';
+        selPerspective.value = currentPerspectiveId;
+
+        if (currentPerspectiveId === '__me__') {
+          if (humanPlayerId) {
+            phoneFrame.src = `/play/${encodeURIComponent(roomCode)}?demo=1&impersonate=${encodeURIComponent(humanPlayerId)}`;
+          } else {
+            phoneFrame.src = `/play/${encodeURIComponent(roomCode)}?demo=1&name=${encodeURIComponent('我(測試玩家)')}&t=${Date.now()}`;
+          }
+          document.getElementById('notchTitle').textContent = '📱 手機視角：🙋 我（測試玩家）';
+        } else {
+          phoneFrame.src = `/play/${encodeURIComponent(roomCode)}?demo=1&impersonate=${encodeURIComponent(currentPerspectiveId)}`;
+          const pl = latestState?.players?.find((p) => p.id === currentPerspectiveId);
+          const display = labelText || (pl ? `${pl.isOffsite ? '🛰️ ' : ''}${pl.name}` : currentPerspectiveId);
+          document.getElementById('notchTitle').textContent = `📱 手機視角：${display}`;
+        }
+        updateRolePillHighlight();
+      }
+
+      function updateRolePillHighlight() {
+        const activeId = currentPerspectiveId === '__me__' ? '__me__' : currentPerspectiveId;
+        quickRolePills.querySelectorAll('.role-pill').forEach((p) => {
+          p.classList.toggle('current', p.dataset.pid === activeId || (activeId === '__me__' && p.dataset.pid === humanPlayerId && humanPlayerId));
+        });
+      }
+
+      function rebuildPerspectiveControls(st) {
+        const players = st.players || [];
+        const human = players.find((p) => !p.isBot && !p.isOffsite);
+        if (human) humanPlayerId = human.id;
+
+        const onsite = players.filter((p) => !p.isOffsite);
+        const rankedOnsite = [...onsite].sort((a, b) => {
+          const ra = a.rank || 999;
+          const rb = b.rank || 999;
+          if (ra !== rb) return ra - rb;
+          return (b.score || 0) - (a.score || 0);
+        });
+        const top5 = rankedOnsite.slice(0, 5);
+        const others = rankedOnsite.slice(5);
+        const offsite = players.filter((p) => p.isOffsite);
+
+        const sig = [
+          humanPlayerId,
+          st.stage,
+          st.top5Pick?.currentPickerId || '',
+          top5.map((p) => `${p.id}:${p.name}:${p.rank}:${p.score}`).join(','),
+          offsite.map((p) => `${p.id}:${p.name}:${p.ownGiftNum || ''}`).join(','),
+          others.length
+        ].join('|');
+
+        // Always update active picker quick button
+        const pickerId = st.stage === 'top5_pick' && st.top5Pick && !st.top5Pick.remainingAssigned ? st.top5Pick.currentPickerId : null;
+        if (pickerId) {
+          const picker = players.find((p) => p.id === pickerId);
+          if (picker) {
+            const isViewing = currentPerspectiveId === picker.id || (currentPerspectiveId === '__me__' && humanPlayerId === picker.id);
+            activePickerBar.innerHTML = isViewing
+              ? `<span class="status-pill" style="border-color:#4CC399;color:#DDFBF0;">✅ 正以目前選禮人【${escapeHtml(picker.name)}】視角操作中</span>`
+              : `<button class="qa-btn qa-btn-picker" id="btnSwitchCurrentPicker">👉 切到目前選禮人：第${picker.rank || '?'}名 ${escapeHtml(picker.name)}</button>`;
+            const btn = document.getElementById('btnSwitchCurrentPicker');
+            if (btn) {
+              btn.onclick = () => {
+                switchPhonePerspective(picker.id, `👑 第${picker.rank || '?'}名 ${picker.name}`);
+                showToast(`🎭 已切換手機為第 ${picker.rank || '?'} 名【${picker.name}】`);
+              };
+            }
+          }
+        } else {
+          activePickerBar.innerHTML = '';
+        }
+
+        if (sig === lastRosterSig) {
+          updateRolePillHighlight();
+          return;
+        }
+        lastRosterSig = sig;
+
+        // Rebuild Select dropdown
+        const prevVal = currentPerspectiveId;
+        selPerspective.innerHTML = '';
+
+        const optMe = document.createElement('option');
+        optMe.value = '__me__';
+        optMe.textContent = human
+          ? `🙋 我：${human.name}（${human.score || 0}分${human.rank ? ` · #${human.rank}` : ''}）`
+          : '🙋 我（測試玩家）';
+        selPerspective.appendChild(optMe);
+
+        if (top5.length) {
+          const grpTop = document.createElement('optgroup');
+          grpTop.label = '🏆 前 5 名（依即時名次更新）';
+          const crowns = ['👑', '🥈', '🥉', '🏅', '🏅'];
+          top5.forEach((p, idx) => {
+            const o = document.createElement('option');
+            o.value = p.id;
+            o.textContent = `${crowns[idx]} 第 ${idx + 1} 名：${p.name}（${p.score || 0}分）`;
+            grpTop.appendChild(o);
+          });
+          selPerspective.appendChild(grpTop);
+        }
+
+        if (offsite.length) {
+          const grpOff = document.createElement('optgroup');
+          grpOff.label = '🛰️ 駐點／外點人員（免作答）';
+          offsite.forEach((p) => {
+            const o = document.createElement('option');
+            o.value = p.id;
+            const gNum = p.ownGiftNum ? ` · #${String(p.ownGiftNum).padStart(2, '0')}` : '';
+            o.textContent = `🛰️ ${p.name}${gNum}`;
+            grpOff.appendChild(o);
+          });
+          selPerspective.appendChild(grpOff);
+        }
+
+        if (others.length) {
+          const grpRest = document.createElement('optgroup');
+          grpRest.label = '👥 其他現場同仁';
+          others.forEach((p) => {
+            const o = document.createElement('option');
+            o.value = p.id;
+            o.textContent = `#${p.rank || '-'} ${p.name}（${p.score || 0}分）`;
+            grpRest.appendChild(o);
+          });
+          selPerspective.appendChild(grpRest);
+        }
+
+        if ([...selPerspective.options].some((o) => o.value === prevVal)) {
+          selPerspective.value = prevVal;
+        } else {
+          currentPerspectiveId = '__me__';
+          selPerspective.value = '__me__';
+        }
+
+        // Rebuild Quick Pills: Me + Rank #1..#5 + 4 Offsite
+        const pills = [];
+        pills.push(`<button class="role-pill" data-pid="__me__">🙋 我</button>`);
+        const medals = ['👑#1', '🥈#2', '🥉#3', '#4', '#5'];
+        top5.forEach((p, idx) => {
+          pills.push(`<button class="role-pill" data-pid="${escapeAttr(p.id)}" title="${escapeAttr(p.name)} (${p.score || 0}分)">${medals[idx]} ${escapeHtml(p.name)}</button>`);
+        });
+        offsite.forEach((p) => {
+          pills.push(`<button class="role-pill offsite" data-pid="${escapeAttr(p.id)}" title="駐點/外點 ${escapeAttr(p.name)}">🛰️ ${escapeHtml(p.name)}</button>`);
+        });
+        quickRolePills.innerHTML = pills.join('');
+        quickRolePills.querySelectorAll('.role-pill').forEach((btn) => {
+          btn.onclick = () => {
+            const pid = btn.dataset.pid;
+            switchPhonePerspective(pid, btn.textContent.trim());
+            showToast(`🎭 手機視角：${btn.textContent.trim()}`);
+          };
+        });
+        updateRolePillHighlight();
+        syncViewportHeight();
+      }
+
+      function escapeHtml(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function escapeAttr(s) { return escapeHtml(s); }
+
+      selPerspective.addEventListener('change', () => {
+        const opt = selPerspective.options[selPerspective.selectedIndex];
+        switchPhonePerspective(selPerspective.value, opt ? opt.textContent : '');
+        showToast(`🎭 已切換手機視角`);
       });
-    };
 
-    document.getElementById('btnResetDemo').onclick = initSoloDemo;
+      // ---- Sync Live State from Server via Host SSE ----
+      function connectHostSse() {
+        if (es) es.close();
+        es = new EventSource('/api/events?role=host');
+        es.addEventListener('state', (e) => {
+          try {
+            const st = JSON.parse(e.data);
+            latestState = st;
+            if (st.roomCode) {
+              roomCode = st.roomCode;
+              document.getElementById('lblRoomCode').textContent = st.roomCode;
+            }
+            const total = (st.players || []).length;
+            const offsiteCnt = (st.players || []).filter((p) => p.isOffsite).length;
+            document.getElementById('lblStage').textContent = `${STAGE_LABELS[st.stage] || st.stage} · ${total}人(含外點${offsiteCnt})`;
 
-    initSoloDemo();
+            // Sync toggle button visual states
+            const btnAuto = document.getElementById('btnAutoBot');
+            const autoOn = Boolean(st.autoBotEnabled);
+            btnAuto.classList.toggle('active-on', autoOn);
+            btnAuto.textContent = `🤖 Bot 自動玩：${autoOn ? '開' : '關'}`;
+
+            const btnFast = document.getElementById('btnFastTimer');
+            const fastOn = Boolean(st.fastTimerMode);
+            btnFast.classList.toggle('active-fast', fastOn);
+            btnFast.textContent = `⏩ 5秒快轉倒數：${fastOn ? '開' : '關'}`;
+
+            rebuildPerspectiveControls(st);
+          } catch (_) {}
+        });
+      }
+
+      // ---- QA Button Handlers ----
+      document.getElementById('btnAutoBot').addEventListener('click', async () => {
+        const next = !(latestState && latestState.autoBotEnabled);
+        await hostAction({ action: 'toggleAutoBot', enabled: next });
+        showToast(next ? '🤖 已開啟 Bot 自動跟玩' : '🤖 已暫停 Bot 自動跟玩');
+      });
+
+      document.getElementById('btnCompleteRound').addEventListener('click', async () => {
+        await hostAction({ action: 'demoCompleteRound' });
+        showToast('⚡ 已觸發本輪全體完成！');
+      });
+
+      document.getElementById('btnFastTimer').addEventListener('click', async () => {
+        const next = !(latestState && latestState.fastTimerMode);
+        await hostAction({ action: 'toggleFastTimer', enabled: next });
+        showToast(next ? '⏩ 已開啟 5-6 秒快轉倒數' : '⏱️ 已恢復正式倒數秒數');
+      });
+
+      document.getElementById('btnMakeRank1').addEventListener('click', async () => {
+        await hostAction({ action: 'demoMakeMeRank1', playerId: humanPlayerId || undefined });
+        showToast('👑 已將你的測試玩家設為第 1 名！');
+      });
+
+      document.getElementById('selJumpStage').addEventListener('change', async (e) => {
+        const stage = e.target.value;
+        if (!stage) return;
+        await hostAction({ action: 'demoJumpStage', stage });
+        showToast(`🚀 已跳轉至【${STAGE_LABELS[stage] || stage}】`);
+        e.target.value = '';
+      });
+
+      async function initSoloDemo() {
+        humanPlayerId = '';
+        currentPerspectiveId = '__me__';
+        lastRosterSig = '';
+        const data = await hostAction({ action: 'startSoloDemo' });
+        roomCode = data.roomCode || roomCode;
+        document.getElementById('lblRoomCode').textContent = roomCode || '----';
+        document.getElementById('notchTitle').textContent = '📱 手機視角：🙋 我（測試玩家）';
+        phoneFrame.src = `/play/${encodeURIComponent(roomCode)}?demo=1&name=${encodeURIComponent('我(測試玩家)')}&t=${Date.now()}`;
+        showToast('🔄 已開啟全新 19 人測試局（14 Bot＋你＋4 外點）');
+      }
+
+      document.getElementById('btnResetDemo').addEventListener('click', initSoloDemo);
+
+      connectHostSse();
+      syncViewportHeight();
+      initSoloDemo();
+    })();
   </script>
 </body>
 </html>

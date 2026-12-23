@@ -2,20 +2,58 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>📱 昕恩科技 115年度 聖誕交換禮物</title>
-  <link rel="stylesheet" href="/public/theme.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>🎄 昕恩科技 115年度 聖誕交換禮物</title>
+  <link rel="stylesheet" href="/theme.css" />
+  <style>
+    /* Mobile player safe helpers that complement theme.css */
+    .impersonate-pill {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(15, 41, 34, 0.92);
+      border: 1px solid rgba(229, 169, 59, 0.7);
+      color: #FCE2A6;
+      font-size: 0.78rem;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: calc(100vw - 24px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .has-impersonate .phone-main,
+    .has-impersonate .phone-wrap {
+      padding-top: 104px;
+    }
+  </style>
 </head>
-<body>
+<body class="phone-body">
+  <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+  <div class="fairy-lights" aria-hidden="true"></div>
+
   <header class="hud-bar" id="phoneHud">
     <div class="hud-pill" id="phoneTopUser">🎄 昕恩科技 115年度</div>
-    <button class="icon-circle" id="btnPhoneSound" title="切換音效">🔊</button>
+    <div class="hud-icons">
+      <button class="icon-circle" id="btnPhoneSound" type="button" title="切換音效" aria-label="切換音效">🔊</button>
+    </div>
   </header>
 
-  <div id="toastStack" class="toast-stack"></div>
+  <div id="impersonatePill" class="impersonate-pill hidden" role="status"></div>
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
 
-  <main class="phone-wrap" id="phoneMain"></main>
+  <main class="phone-main phone-wrap" id="phoneMain"></main>
 
-  <script src="/public/play.js"></script>
+  <script src="/sfx.js"></script>
+  <script src="/fx.js"></script>
+  <script src="/play.js"></script>
 </body>
 </html>
