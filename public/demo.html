@@ -713,37 +713,51 @@
         showToast(`🎭 已切換手機視角`);
       });
 
-      // ---- Sync Live State from Server via Host SSE ----
-      function connectHostSse() {
-        if (es) es.close();
-        es = new EventSource('/api/events?role=host');
-        es.addEventListener('state', (e) => {
-          try {
-            const st = JSON.parse(e.data);
-            latestState = st;
-            if (st.roomCode) {
-              roomCode = st.roomCode;
-              document.getElementById('lblRoomCode').textContent = st.roomCode;
-            }
-            const total = (st.players || []).length;
-            const offsiteCnt = (st.players || []).filter((p) => p.isOffsite).length;
-            document.getElementById('lblStage').textContent = `${STAGE_LABELS[st.stage] || st.stage} · ${total}人(含外點${offsiteCnt})`;
+      // ---- Sync Live State from Server via lightweight polling (saves SSE HTTP/1.1 connection slots!) ----
+      let pollTimer = null;
+      function applyDemoState(st) {
+        if (!st) return;
+        latestState = st;
+        if (st.roomCode) {
+          roomCode = st.roomCode;
+          document.getElementById('lblRoomCode').textContent = st.roomCode;
+        }
+        const total = (st.players || []).length;
+        const offsiteCnt = (st.players || []).filter((p) => p.isOffsite).length;
+        document.getElementById('lblStage').textContent = `${STAGE_LABELS[st.stage] || st.stage} · ${total}人(含外點${offsiteCnt})`;
 
-            // Sync toggle button visual states
-            const btnAuto = document.getElementById('btnAutoBot');
-            const autoOn = Boolean(st.autoBotEnabled);
-            btnAuto.classList.toggle('active-on', autoOn);
-            btnAuto.textContent = `🤖 Bot 自動玩：${autoOn ? '開' : '關'}`;
+        // Sync toggle button visual states
+        const btnAuto = document.getElementById('btnAutoBot');
+        const autoOn = Boolean(st.autoBotEnabled);
+        btnAuto.classList.toggle('active-on', autoOn);
+        btnAuto.textContent = `🤖 Bot 自動玩：${autoOn ? '開' : '關'}`;
 
-            const btnFast = document.getElementById('btnFastTimer');
-            const fastOn = Boolean(st.fastTimerMode);
-            btnFast.classList.toggle('active-fast', fastOn);
-            btnFast.textContent = `⏩ 5秒快轉倒數：${fastOn ? '開' : '關'}`;
+        const btnFast = document.getElementById('btnFastTimer');
+        const fastOn = Boolean(st.fastTimerMode);
+        btnFast.classList.toggle('active-fast', fastOn);
+        btnFast.textContent = `⏩ 5秒快轉倒數：${fastOn ? '開' : '關'}`;
 
-            rebuildPerspectiveControls(st);
-          } catch (_) {}
-        });
+        rebuildPerspectiveControls(st);
       }
+
+      async function pollHostState() {
+        try {
+          const r = await fetch('/api/state?role=host', { cache: 'no-store' });
+          if (r.ok) applyDemoState(await r.json());
+        } catch (_) {}
+      }
+
+      function connectHostSse() {
+        if (es) { try { es.close(); } catch (_) {} es = null; }
+        if (pollTimer) clearInterval(pollTimer);
+        pollHostState();
+        pollTimer = setInterval(pollHostState, 1000);
+      }
+
+      window.addEventListener('beforeunload', () => {
+        if (pollTimer) clearInterval(pollTimer);
+        if (es) { try { es.close(); } catch (_) {} }
+      });
 
       // ---- QA Button Handlers ----
       document.getElementById('btnAutoBot').addEventListener('click', async () => {

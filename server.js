@@ -1210,8 +1210,8 @@ function startDrawingPhase() {
     roundHistory: []
   };
   state.stage = 'drawing';
-  setTimer(60000);
-  addLog(`🎨 PHASE 04：《靈魂畫師大賽》第 1 / ${defaultRounds} 回合開畫！題目：「${state.drawing.prompt}」（限時 60 秒）！`, 'info');
+  setTimer(80000);
+  addLog(`🎨 PHASE 04：《靈魂畫師大賽》第 1 / ${defaultRounds} 回合開畫！題目：「${state.drawing.prompt}」（限時 80 秒）！`, 'info');
   broadcast({ type: 'phase_change', stage: 'drawing' });
   scheduleAutoBots();
 }
@@ -1357,7 +1357,7 @@ function nextDrawingRoundInternal() {
     dr.galleryOrder = [];
     dr.votes = {};
     dr.results = null;
-    const drawMs = dr.round >= 2 ? 65000 : 60000;
+    const drawMs = dr.round >= 2 ? 90000 : 80000;
     setTimer(drawMs);
     addLog(`🎨 PHASE 04：《靈魂畫師大賽》第 ${dr.round} / ${tot} 回合開畫！題目：「${dr.prompt}」（限時 ${Math.round(drawMs / 1000)} 秒）！`, 'info');
     broadcast({ type: 'drawing_step', subPhase: 'draw', round: dr.round });
@@ -2380,7 +2380,7 @@ function handleHostAction(body) {
         dr.galleryOrder = [];
         dr.votes = {};
         dr.results = null;
-        const drawMs = (dr.round || 1) >= 2 ? 65000 : 60000;
+        const drawMs = (dr.round || 1) >= 2 ? 90000 : 80000;
         setTimer(drawMs);
         addLog(`🎲 主持人更換畫題！第 ${dr.round}/${dr.totalRounds || 4} 回合新題目：「${dr.prompt}」（重新計時 ${Math.round(drawMs / 1000)} 秒）！`, 'swap');
         broadcast({ type: 'drawing_step', subPhase: 'draw', round: dr.round, rerolled: true });
@@ -2611,13 +2611,16 @@ function handlePlayerAction(b) {
     case 'answer': {
       const ch = Number(b.choice);
       if (![0, 1, 2, 3].includes(ch)) return { ok: false, error: '選項無效' };
-      if (state.stage === 'appraiser' && !pl.isOffsite && !state.appraiser.revealed && !state.appraiser.quizAnswers[playerId]) {
-        state.appraiser.quizAnswers[playerId] = {
-          choice: ch,
-          ms: Math.max(0, Date.now() - (state.appraiser.startedAt || Date.now()))
-        };
-        broadcast();
-        scheduleAutoBots();
+      if (state.stage === 'appraiser' && !pl.isOffsite && !state.appraiser.revealed) {
+        const prev = state.appraiser.quizAnswers[playerId];
+        if (!prev || prev.choice !== ch) {
+          state.appraiser.quizAnswers[playerId] = {
+            choice: ch,
+            ms: Math.max(0, Date.now() - (state.appraiser.startedAt || Date.now()))
+          };
+          broadcast();
+          scheduleAutoBots();
+        }
       }
       return { ok: true };
     }
@@ -2749,6 +2752,17 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && p === '/api/events') {
     const role = u.searchParams.get('role') || 'player';
     const playerId = u.searchParams.get('playerId') || '';
+
+    // Close any stale SSE socket for the same playerId so reloads never exhaust Chrome's 6-connection HTTP/1.1 limit
+    if (playerId) {
+      for (const old of [...sseClients]) {
+        if (old.playerId === playerId) {
+          sseClients.delete(old);
+          try { old.res.end(); } catch (_) {}
+        }
+      }
+    }
+
     res.writeHead(200, {
       'Content-Type': 'text/event-stream; charset=utf-8',
       'Cache-Control': 'no-cache',

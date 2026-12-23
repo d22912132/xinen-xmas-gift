@@ -68,6 +68,7 @@
   let lastHiddenAt = 0;
   let reconnectNotified = false;
   let resyncInFlight = false;
+  let priceEditRoundIdx = -1;
 
   // Rendering & FX tracking state
   let currentViewKey = '';
@@ -405,6 +406,15 @@
     };
   }
 
+  function closePlaySse() {
+    if (es) {
+      try { es.close(); } catch (_) {}
+      es = null;
+    }
+  }
+  window.addEventListener('beforeunload', closePlaySse);
+  window.addEventListener('pagehide', closePlaySse);
+
   async function resyncNow() {
     if (resyncInFlight) return;
     resyncInFlight = true;
@@ -555,7 +565,7 @@
     }
     if (st === 'curse') {
       const othersSig = state.players.filter((p) => !p.isOffsite && p.id !== me.id).map((p) => p.id).join(',');
-      return `curse:${me.id}:${Boolean(state.curse?.myTargetId)}:${state.curse?.unveiled ? 1 : 0}:${othersSig}`;
+      return `curse:${me.id}:${state.curse?.myTargetId || ''}:${state.curse?.unveiled ? 1 : 0}:${othersSig}`;
     }
     if (st === 'trial_minority') {
       const m = state.minority || {};
@@ -567,7 +577,10 @@
     if (st === 'appraiser') {
       const app = state.appraiser || {};
       const mode = app.item?.mode || '';
-      const subState = mode === 'price' ? (app.myPriceGuess !== null ? 'P' : 'N') : String(app.myQuizChoice);
+      const isEditingPrice = mode === 'price' && priceEditRoundIdx === app.currentIdx;
+      const subState = mode === 'price'
+        ? (app.myPriceGuess !== null && !isEditingPrice ? `P:${app.myPriceGuess}` : 'N')
+        : String(app.myQuizChoice);
       return `appraiser:${app.currentIdx}:${mode}:${app.revealed ? 1 : 0}:${subState}`;
     }
     if (st === 'drawing') {
@@ -1178,43 +1191,38 @@
   // ---------- Stage 01: Secret Curse ----------
   function renderCurse(main, me) {
     const cur = state.curse || {};
-    if (cur.myTargetId) {
-      const target = state.players.find((x) => x.id === cur.myTargetId);
-      main.innerHTML = `
-        <div class="card phone-center">
-          <img src="/assets/art-curse.png" alt="秘密詛咒" class="stage-art-badge" />
-          <div class="phase-eyebrow">PHASE 01 · SOCIAL ENGINEERING · 契約已封印</div>
-          <h2>🕯️ 秘密詛咒已封印！</h2>
-          <div class="flex-center" style="padding:10px 18px;border-radius:16px;background:var(--crimson-soft);border:1.5px solid var(--crimson);">
-            ${avatarHtml(target, 38)}
-            <strong class="crimson" style="font-size:1.15rem;">你偷偷點名了：${esc(target?.name || '')}</strong>
-          </div>
-          <p class="muted small">這份秘密將在終局前夕大清算公開，請先裝作沒事 🤫</p>
-          <div class="tag tag-gold" data-live="curseCount">等待其他人…</div>
-        </div>`;
-      return;
-    }
-
+    const target = cur.myTargetId ? state.players.find((x) => x.id === cur.myTargetId) : null;
     const others = state.players.filter((p) => !p.isOffsite && p.id !== me.id);
+
     main.innerHTML = `
       <div class="card phone-center">
         ${countdownMarkup()}
         <img src="/assets/art-curse.png" alt="秘密詛咒" class="stage-art-badge art-sm" />
         <div class="phase-eyebrow">PHASE 01 · SOCIAL ENGINEERING · 秘密詛咒契約</div>
-        <h2 style="font-size:1.35rem;">🕯️ 偷偷詛咒一位同事</h2>
-        <p class="muted small">終局結算時，被詛咒越多次會被扣分（每票 -30 分），最多票成為「全場公敵」！</p>
+        <h2 style="font-size:1.35rem;">${target ? '🕯️ 已偷偷點名（鎖定前可改選）' : '🕯️ 偷偷詛咒一位同事'}</h2>
+        ${target ? `
+          <div class="flex-center" style="padding:9px 16px;border-radius:14px;background:var(--crimson-soft);border:1.5px solid var(--crimson);">
+            ${avatarHtml(target, 32)}
+            <strong class="crimson" style="font-size:1.05rem;">目前選擇：${esc(target.name)}</strong>
+          </div>
+          <p class="xs muted">點選下方其他人即可立即更換目標；時間到或主持人鎖定時自動生效 🤫</p>` : `
+          <p class="muted small">終局結算時，被詛咒越多次會被扣分（每票 -30 分），最多票成為「全場公敵」！</p>`}
         <div class="avatar-cloud" style="justify-content:center;width:100%;">
-          ${others.map((p) => `
-            <button type="button" class="avatar-chip" data-curse="${esc(p.id)}">
-              ${avatarHtml(p, 34)}
-              <span>${esc(p.name)}</span>
-            </button>`).join('')}
+          ${others.map((p) => {
+            const isPicked = cur.myTargetId === p.id;
+            return `
+              <button type="button" class="avatar-chip ${isPicked ? 'is-done' : ''}" data-curse="${esc(p.id)}" style="${isPicked ? 'border-color:var(--crimson);background:var(--crimson-soft);' : ''}">
+                ${avatarHtml(p, 34)}
+                <span>${isPicked ? '✓ ' : ''}${esc(p.name)}</span>
+              </button>`;
+          }).join('')}
         </div>
-        <div class="xs muted mt-sm" data-live="curseCount"></div>
+        <div class="tag tag-gold mt-sm" data-live="curseCount"></div>
       </div>`;
 
     main.querySelectorAll('[data-curse]').forEach((btn) => {
       btn.onclick = () => {
+        if (cur.myTargetId === btn.dataset.curse) return;
         playSfx('curse');
         playerAction('curse', { targetId: btn.dataset.curse });
       };
@@ -1279,20 +1287,21 @@
           </div>
         </div>
         <h3 style="font-size:1.22rem;line-height:1.4;">${esc(q.q)}</h3>
-        <button type="button" class="btn ${m.myVote === 'A' ? 'btn-primary' : 'btn-ghost'} btn-lg btn-block" data-mv="A" ${m.myVote ? 'disabled' : ''}>
-          A. ${esc(q.a)}
+        <button type="button" class="btn ${m.myVote === 'A' ? 'btn-primary' : 'btn-ghost'} btn-lg btn-block" data-mv="A">
+          ${m.myVote === 'A' ? '✓ ' : ''}A. ${esc(q.a)}
         </button>
-        <button type="button" class="btn ${m.myVote === 'B' ? 'btn-ice' : 'btn-ghost'} btn-lg btn-block" data-mv="B" ${m.myVote ? 'disabled' : ''}>
-          B. ${esc(q.b)}
+        <button type="button" class="btn ${m.myVote === 'B' ? 'btn-ice' : 'btn-ghost'} btn-lg btn-block" data-mv="B">
+          ${m.myVote === 'B' ? '✓ ' : ''}B. ${esc(q.b)}
         </button>
         ${m.myVote
-          ? `<div class="tag tag-holly">✅ 已鎖定選項 ${esc(m.myVote)}，等待開票！</div>`
-          : `<div class="xs muted">猜猜看大家都會選哪一邊！押中多數派拿高分！</div>`}
+          ? `<div class="tag tag-holly">✅ 目前已選 ${esc(m.myVote)}（開票前點另一邊可隨時改選）</div>`
+          : `<div class="xs muted">猜猜看大家都會選哪一邊！點選後開票前仍可隨時改選</div>`}
         <div class="xs muted" data-live="minCount"></div>
       </div>`;
 
     main.querySelectorAll('[data-mv]').forEach((b) => {
       b.onclick = () => {
+        if (m.myVote === b.dataset.mv) return;
         playSfx('click');
         playerAction('minority', { side: b.dataset.mv });
       };
@@ -1375,21 +1384,31 @@
         return;
       }
 
-      if (app.myPriceGuess !== null) {
+      if (app.myPriceGuess !== null && priceEditRoundIdx !== app.currentIdx) {
         main.innerHTML = `
           <div class="card phone-center">
             ${countdownMarkup()}
             <img src="/assets/art-appraiser.png" alt="黃金估價師" class="stage-art-badge art-sm" />
-            <span class="tag tag-holly">✅ 估價已鎖定</span>
+            <span class="tag tag-holly">✅ 目前已出價（揭曉前可修改）</span>
             <div style="font-size:2.6rem;">${esc(it.emoji || '💰')}</div>
             <h3>${esc(it.name)}</h3>
             <div class="gift-ticket ticket-lg">NT$ ${Number(app.myPriceGuess).toLocaleString()}</div>
-            <p class="small muted">等待大螢幕揭曉官方參考價！</p>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnEditPrice">✏️ 修改估價金額</button>
+            <p class="xs muted">若不修改，時間到或揭曉時自動以此金額計分！</p>
             <div class="xs muted" data-live="appCount"></div>
           </div>`;
+        const editBtn = document.getElementById('btnEditPrice');
+        if (editBtn) {
+          editBtn.onclick = () => {
+            playSfx('click');
+            priceEditRoundIdx = app.currentIdx;
+            render();
+          };
+        }
         return;
       }
 
+      const prefillVal = app.myPriceGuess !== null ? String(app.myPriceGuess) : '';
       main.innerHTML = `
         <div class="card phone-center">
           ${countdownMarkup()}
@@ -1405,14 +1424,14 @@
           <h3 style="font-size:1.25rem;">${esc(it.name)}</h3>
           <p class="small muted">${esc(it.hint || '')}</p>
           <form id="fPrice" style="width:100%;display:flex;flex-direction:column;gap:10px;">
-            <input type="number" id="inPrice" inputmode="numeric" min="1" step="1" placeholder="輸入台幣金額（例：399）" style="text-align:center;font-size:1.55rem;font-weight:900;" required />
+            <input type="number" id="inPrice" inputmode="numeric" min="1" step="1" value="${esc(prefillVal)}" placeholder="輸入台幣金額（例：399）" style="text-align:center;font-size:1.55rem;font-weight:900;" required />
             <div class="flex-center flex-wrap gap-sm">
               <button type="button" class="hint-chip" data-nudge="100">+100</button>
               <button type="button" class="hint-chip" data-nudge="500">+500</button>
               <button type="button" class="hint-chip" data-nudge="1000">+1000</button>
               <button type="button" class="hint-chip" data-nudge="-50">-50</button>
             </div>
-            <button type="submit" class="btn btn-gold btn-lg btn-block">💰 鎖定估價！</button>
+            <button type="submit" class="btn btn-gold btn-lg btn-block">💰 ${app.myPriceGuess !== null ? '更新我的估價！' : '送出估價！'}</button>
           </form>
           <div class="xs muted" data-live="appCount"></div>
         </div>`;
@@ -1430,6 +1449,7 @@
         const v = Number(inPrice.value);
         if (Number.isNaN(v) || v < 0) return;
         playSfx('click');
+        priceEditRoundIdx = -1;
         playerAction('appraise', { price: v });
       };
       return;
@@ -1456,19 +1476,23 @@
           </div>` : `
           <div class="phone-abcd-grid">
             ${(it.opts || []).map((o, i) => `
-              <button type="button" class="phone-opt-btn ${myC === i ? 'picked' : ''}" data-qa="${i}" ${myC !== -1 ? 'disabled' : ''}>
-                <span class="opt-badge" style="background:${colors[i]};">${letters[i]}</span>
+              <button type="button" class="phone-opt-btn ${myC === i ? 'picked' : ''}" data-qa="${i}">
+                <span class="opt-badge" style="background:${colors[i]};">${myC === i ? '✓' : letters[i]}</span>
                 <span class="small" style="line-height:1.3;">${esc(o)}</span>
               </button>`).join('')}
           </div>
-          ${myC !== -1 ? `<div class="tag tag-holly">✅ 已鎖定選項 ${letters[myC]}，等待揭曉！</div>` : ''}
+          ${myC !== -1
+            ? `<div class="tag tag-holly">✅ 目前已選 ${letters[myC]}（揭曉前點別項可隨時改選）</div>`
+            : `<div class="xs muted">點選即可作答，揭曉前不小心按錯可隨時改選！</div>`}
           <div class="xs muted" data-live="appCount"></div>`}
       </div>`;
 
     main.querySelectorAll('[data-qa]').forEach((b) => {
       b.onclick = () => {
+        const nextChoice = Number(b.dataset.qa);
+        if (myC === nextChoice) return;
         playSfx('click');
-        playerAction('answer', { choice: Number(b.dataset.qa) });
+        playerAction('answer', { choice: nextChoice });
       };
     });
   }

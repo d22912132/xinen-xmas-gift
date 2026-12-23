@@ -1391,7 +1391,7 @@
           </div>
 
           <div class="soul-prompt-banner">
-            <div class="small gold" style="font-weight:900;letter-spacing:0.12em;">🎯 本回合全體繪畫題目（${round >= 2 ? 65 : 60} 秒自由發揮！）</div>
+            <div class="small gold" style="font-weight:900;letter-spacing:0.12em;">🎯 本回合全體繪畫題目（${round >= 2 ? 90 : 80} 秒自由發揮！）</div>
             <div class="soul-prompt-text">「${esc(dr.prompt || '聖誕派對')}」</div>
           </div>
 
@@ -2932,8 +2932,11 @@
     // Live 100ms ticker for elapsed clock & countdown bar/ring
     setInterval(tickLiveTimers, 100);
 
-    // Connect SSE as Host
+    // Connect SSE as Host (close cleanly on unload so browser never hits 6-connection HTTP/1.1 limit!)
     const es = new EventSource('/api/events?role=host');
+    const closeHostSse = () => { try { es.close(); } catch (_) {} };
+    window.addEventListener('beforeunload', closeHostSse);
+    window.addEventListener('pagehide', closeHostSse);
     es.addEventListener('state', (e) => {
       try {
         const next = JSON.parse(e.data);
