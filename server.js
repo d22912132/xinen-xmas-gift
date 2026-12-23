@@ -1076,7 +1076,7 @@ function startCursePhase() {
 function startMinorityPhase() {
   ensureGameStarted();
   resetScoreDeltas();
-  const count = state.durationPreset === '30min' ? 4 : 6;
+  const count = state.durationPreset === '30min' ? 6 : 10;
   const qs = shuffle(MINORITY_QUESTIONS).slice(0, count);
   state.minority = {
     questionIds: qs.map((q) => q.id),
@@ -2205,6 +2205,31 @@ function handleHostAction(body) {
       addLog(`⚖️ 默契多數決揭曉：A(${countA}票) vs B(${countB}票) ➔ ${win === 'TIE' ? '平手各得 +50' : `${win} 陣營多數派獲勝 +150 分！`}`, 'swap');
       broadcast({ type: 'quiz_reveal' });
       return { ok: true };
+    }
+    case 'addExtraMinority': {
+      if (state.stage === 'trial_minority') {
+        const used = new Set(state.minority.questionIds || []);
+        const pool = shuffle(MINORITY_QUESTIONS.filter((x) => !used.has(x.id)));
+        const nextQ = pool[0];
+        if (!nextQ) return { ok: false, error: '已達 30 題全題庫上限！' };
+        pushHistory();
+        state.minority.questionIds.push(nextQ.id);
+        addLog(`➕ 默契多數決加碼 +1 題（目前共 ${state.minority.questionIds.length} 題）！`, 'info');
+        broadcast();
+      }
+      return { ok: true, total: (state.minority.questionIds || []).length };
+    }
+    case 'removeExtraMinority': {
+      if (state.stage === 'trial_minority') {
+        const ids = state.minority.questionIds || [];
+        if (ids.length > state.minority.currentIdx + 1) {
+          pushHistory();
+          ids.pop();
+          addLog(`➖ 默契多數決縮減 -1 題（目前共 ${ids.length} 題）！`, 'info');
+          broadcast();
+        }
+      }
+      return { ok: true, total: (state.minority.questionIds || []).length };
     }
     case 'nextMinority': {
       pushHistory();

@@ -1025,7 +1025,11 @@
             <div>
               <div class="phase-eyebrow">PHASE 02 · CONSENSUS VOTE · 全場默契多數決（第 ${m.currentIdx + 1} / ${m.total} 題）</div>
               <h2>${esc(q.q)}</h2>
-              <p class="gold" style="font-weight:800;margin-top:4px;">⚖️ 規則：跟大家最有默契！投給「人數較多的那一邊（多數派）」獨得 +150 分！平手則全員保底 +50 分！</p>
+              <div class="flex flex-wrap gap-sm mt-sm">
+                <button type="button" class="btn btn-ghost btn-sm" id="btnAddMin" ${m.total >= 30 ? 'disabled' : ''}>+1 加題</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnSubMin" ${m.currentIdx + 1 >= m.total ? 'disabled' : ''}>-1 減題</button>
+                <span class="gold small" style="font-weight:800;">⚖️ 規則：投給「人數較多的那一邊（多數派）」獨得 +150 分！平手保底 +50 分！</span>
+              </div>
             </div>
           </div>
           <span class="tag tag-ice" style="font-size:1rem;padding:8px 14px;" data-live="min-count">📱 已投票：${votedSet.size} / ${onsite.length} 人</span>
@@ -1075,6 +1079,10 @@
         </div>
       </div>`;
 
+    const addMinBtn = document.getElementById('btnAddMin');
+    if (addMinBtn) addMinBtn.onclick = () => hostAct({ action: 'addExtraMinority' });
+    const subMinBtn = document.getElementById('btnSubMin');
+    if (subMinBtn) subMinBtn.onclick = () => hostAct({ action: 'removeExtraMinority' });
     const sBtn = document.getElementById('btnSimMin');
     if (sBtn) sBtn.onclick = () => hostAct({ action: 'simulateBots' });
     const rBtn = document.getElementById('btnRevMin');
